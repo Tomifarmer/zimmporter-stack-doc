@@ -13,18 +13,18 @@ Returns per-component health (Valkey, Celery worker, MariaDB). Always returns HT
 ### Search YouTube Music
 
 ```http
-GET /search?q={query}&type={albums|featured_playlists|community_playlists}&limit={n}
+GET /search?q={query}&type={albums|songs|featured_playlists|community_playlists}&limit={n}
 ```
 
 | Parameter | Type | Default | Constraints | Description |
 |---|---|---|---|---|
 | `q` | string | — | required | Search query |
-| `type` | string | `albums` | `albums`, `featured_playlists`, or `community_playlists` | Result type filter |
+| `type` | string | `albums` | `albums`, `songs`, `featured_playlists`, or `community_playlists` | Result type filter |
 | `limit` | int | `10` | 1–50 | Max results |
 
 Results are cached in Valkey for 5 minutes.
 
-Each result includes an `available` boolean that flags albums/playlists already present in the library. Matching is by exact YT Music `browse_id` (recorded from successful download jobs) or normalized artist+title, sourced from the `available_albums` table maintained by the periodic library index scan (S3 and/or Navidrome, selected via `INDEX_SOURCE`).
+Each result includes an `available` boolean that flags items already present in the library. Albums/playlists match by exact YT Music `browse_id` (recorded from successful download jobs) or normalized artist+title against the `available_albums` table maintained by the periodic library index scan (S3 and/or Navidrome, selected via `INDEX_SOURCE`). Song results match normalized artist+title against successfully downloaded `songs` rows.
 
 When `API_PROXY_FETCH=true` is set, the `thumbnail` field in each result is a **base64 data URI** (`data:image/jpeg;base64,...`) instead of a raw CDN URL. Thumbnails are fetched concurrently (up to 10 at a time) through the API's outbound proxy, cached in Valkey db 3 for 24 hours, and embedded directly into the response. This eliminates additional HTTP requests from the frontend for thumbnail images.
 
@@ -119,6 +119,28 @@ Request body:
   "concurrent": 4
 }
 ```
+
+### Download Single
+
+```http
+POST /download/single
+```
+
+| Field | Type | Default | Constraints | Description |
+|---|---|---|---|---|
+| `id` | string | — | required | Comma-separated song video IDs |
+| `concurrent` | int | `4` | 1–32 | Parallel downloads per track |
+
+Request body:
+
+```json
+{
+  "id": "vid_xxxxx,vid_yyyyy",
+  "concurrent": 4
+}
+```
+
+Individual tracks are stored at `{artist}/Singles/{title}.m4a` with the album tag set to `Singles`.
 
 ## Jobs
 
