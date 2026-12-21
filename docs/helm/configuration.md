@@ -106,6 +106,7 @@ the secret's `user` key — `navidrome.user` is **not** used.
 |---|---|---|---|
 | `mariadb.external.enabled` | `false` | Use external MariaDB instead of in-cluster |
 | `mariadb.image` | `mariadb:12` | MariaDB image |
+| `mariadb.autoUpgrade` | `true` | Run `mariadb-upgrade` automatically on startup after a major upgrade (ignored when external) |
 | `mariadb.resources` | `{requests: {cpu: 200m, memory: 512Mi}, limits: {cpu: 1, memory: 1Gi}}` | Container resource limits/requests |
 | `mariadb.podSecurityContext` | `{runAsNonRoot: true, fsGroup: 999}` | Pod-level security context |
 | `mariadb.persistence.size` | `10Gi` | PVC size |
