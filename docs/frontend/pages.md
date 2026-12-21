@@ -6,12 +6,13 @@ Dashboard with system health cards (API, Redis, Celery, MariaDB), job overview s
 
 ## Search (`/search`)
 
-The main interface for searching YouTube Music. Supports search by album, featured playlist, or community playlist.
+The main interface for searching YouTube Music. Supports search by album, song, featured playlist, or community playlist.
 
-- Search input with type selector (albums / featured playlists / community playlists) and result limit
+- Search input with type selector (albums / songs / featured playlists / community playlists) and result limit
 - Search input is auto-focused on page load; typing anywhere on the page (when not focused on another input) starts or refines the query
 - Results displayed as cards with album art (loaded as base64 data URIs when `API_PROXY_FETCH=true`, no separate image requests)
-- Green checkmark badge on covers of albums/playlists already in the library (`available` flag from the API)
+- Green checkmark badge on covers of items already in the library (`available` flag from the API)
+- Song results show album and duration, link to the YouTube Music watch page, and download via `POST /download/single`
 - Multi-select results with checkboxes
 - Concurrent download slider (1–32, default 4)
 - Select All toggle button
@@ -29,7 +30,7 @@ Displays all import jobs with pagination (20 per page):
 - **Success** — successfully uploaded to S3
 - **Failed** — error during processing
 
-Each row shows job ID, type (album/playlist), progress bar, status badge, timestamps. Click to expand message and error details. Table auto-refreshes every 5s.
+Each row shows job ID, type (album/playlist/single), progress bar, status badge, timestamps. Click to expand message and error details. Table auto-refreshes every 5s.
 
 ## Settings (`/settings`)
 

@@ -41,7 +41,7 @@ Key tables:
 - **songs** — stores individual song metadata and S3 paths
 - **available_albums** — mirrors the current backend library contents (upserted + pruned by the periodic index scan); used to flag search results already in the library
 
-`jobs` table columns: `id`, `job_type` (album/playlist), `browse_id`, `status`, `message`, `error`, `current_album`, `album_name`, `artist`, `requested_by`, `album_progress`, `total_albums`, `current_song`, `total_songs`, `created_at`, `updated_at`
+`jobs` table columns: `id`, `job_type` (album/playlist/single), `browse_id`, `status`, `message`, `error`, `current_album`, `album_name`, `artist`, `requested_by`, `album_progress`, `total_albums`, `current_song`, `total_songs`, `created_at`, `updated_at`
 
 `songs` table columns: `id`, `job_id` (FK), `title`, `artist`, `album`, `track_number`, `status` (pending/downloading/success/failed), `s3_path`, `error`, `release_date`, `created_at`
 
@@ -59,9 +59,9 @@ Key tables:
 
 ## Library Index
 
-Search results are flagged with an `available` boolean when the album/playlist already exists in the backend library.
+Search results are flagged with an `available` boolean when the item already exists in the backend library (albums/playlists from the index; songs from successful `songs` rows).
 
-1. **Recording** — download tasks (`tasks/download.py`) upsert every successfully downloaded album/playlist into `available_albums` with its exact YT Music `browse_id`.
+1. **Recording** — download tasks (`tasks/download.py`) upsert every successfully downloaded album/playlist/single into `available_albums` with its exact YT Music `browse_id` (singles are recorded under `{artist}/Singles`).
 2. **Periodic scan** — a dispatcher in the API pod (`api/scheduler.py`) runs every `INDEX_INTERVAL_MINUTES` (default 30) and triggers one or both index tasks depending on `INDEX_SOURCE`:
    - `tasks.index_albums` scans the S3 bucket (`{artist}/{album}/` prefixes), upserts found items, and prunes entries no longer present in S3.
    - `tasks.index_navidrome` queries a Navidrome server's Subsonic API (`getAlbumList2`) for the albums it has indexed (a tag-accurate view of the same library).
