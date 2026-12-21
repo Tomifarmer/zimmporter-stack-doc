@@ -105,7 +105,7 @@ the secret's `user` key — `navidrome.user` is **not** used.
 | Parameter | Default | Description |
 |---|---|---|---|
 | `mariadb.external.enabled` | `false` | Use external MariaDB instead of in-cluster |
-| `mariadb.image` | `mariadb:11` | MariaDB image |
+| `mariadb.image` | `mariadb:12` | MariaDB image |
 | `mariadb.resources` | `{requests: {cpu: 200m, memory: 512Mi}, limits: {cpu: 1, memory: 1Gi}}` | Container resource limits/requests |
 | `mariadb.podSecurityContext` | `{runAsNonRoot: true, fsGroup: 999}` | Pod-level security context |
 | `mariadb.persistence.size` | `10Gi` | PVC size |
@@ -129,7 +129,7 @@ The chart deploys the [BgUtils yt-dlp POT provider](https://github.com/Brainicis
 | `potProvider.enabled` | `true` | Deploy the POT provider deployment + service |
 | `potProvider.replicas` | `1` | Number of provider pods |
 | `potProvider.image.repository` | `brainicism/bgutil-ytdlp-pot-provider` | Provider image |
-| `potProvider.image.tag` | `1.3.1` | Provider image tag |
+| `potProvider.image.tag` | `2.0.2` | Provider image tag |
 | `potProvider.port` | `4416` | HTTP port (service + container) |
 | `potProvider.terminationGracePeriodSeconds` | `5` | Pod termination grace period (the provider doesn't exit gracefully on SIGTERM, so a short value avoids the default 30s hang) |
 | `potProvider.probes.enabled` | `true` | Enable HTTP probes on `/ping` |
